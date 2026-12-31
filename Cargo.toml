@@ -1,0 +1,16 @@
+[package]
+name = "sideover"
+version = "0.0.4"
+edition = "2024"
+
+[dependencies]
+eframe = "0.29"
+egui = "0.29"
+egui_extras = { version = "0.29", features = ["all_loaders"] }
+rodio = "0.19"
+cpal = "0.15"
+rfd = "0.15"
+hound = "3.5"
+image = "0.25"
+sha2 = "0.10"
+arboard = "3"
