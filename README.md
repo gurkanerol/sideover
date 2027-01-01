@@ -3,7 +3,8 @@
 [![English](https://img.shields.io/badge/English-2563eb)](#english) [![Türkçe](https://img.shields.io/badge/T%C3%BCrk%C3%A7e-dc2626)](#turkce)
 
 <a id="english"></a>
-
+<details open>
+<summary><strong>English</strong></summary>
 
 A Rust/egui desktop app that produces fully **synchronized dubbing**
 from a YouTube link or a local file, from source language to target language.
@@ -41,11 +42,11 @@ cargo build --release
 - `scripts/translate_srt.py` — MarianMT SRT translation
 - `scripts/deepfilter_denoise.py` — recording cleanup helper
 
----
+</details>
 
 <a id="turkce"></a>
-
-## Türkçe
+<details>
+<summary><strong>Türkçe</strong></summary>
 
 YouTube bağlantısından veya yerel dosyadan kaynak → hedef dil
 **senkron dublaj** üreten Rust/egui masaüstü uygulaması.
@@ -79,3 +80,5 @@ cargo build --release
 - `scripts/xtts_dub.py` — XTTS senkron dublaj
 - `scripts/translate_srt.py` — MarianMT SRT çevirisi
 - `scripts/deepfilter_denoise.py` — kayıt temizleme yardımcısı
+
+</details>
