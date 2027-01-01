@@ -1,10 +1,10 @@
 # SideOver
 
 [![English](https://img.shields.io/badge/English-2563eb)](README.md) [![Türkçe](https://img.shields.io/badge/T%C3%BCrk%C3%A7e-dc2626)](README.tr.md)
-![Platform](https://img.shields.io/badge/platform-Windows-0f766e)
-![Rust](https://img.shields.io/badge/Rust-egui-f97316)
-![AI](https://img.shields.io/badge/AI-Whisper%20%7C%20MarianMT%20%7C%20XTTS--v2-7c3aed)
-![Author](https://img.shields.io/badge/Author-gurkanerol-111827)
+[![Platform](https://img.shields.io/badge/platform-Windows-0f766e)](https://github.com/gurkanerol/sideover)
+[![Rust](https://img.shields.io/badge/Rust-egui-f97316)](https://github.com/gurkanerol/sideover)
+[![AI](https://img.shields.io/badge/AI-Whisper%20%7C%20MarianMT%20%7C%20XTTS--v2-7c3aed)](https://github.com/gurkanerol/sideover)
+[![Author](https://img.shields.io/badge/Author-gurkanerol-111827)](https://github.com/gurkanerol)
 
 **YouTube linkini ya da yerel videoyu ver → senkron dublajı al.**  
 SideOver konuşmayı metne döker, çevirir ve hedef dile tam zaman koduna oturan ses üretir.
