@@ -4,6 +4,7 @@
 ![Platform](https://img.shields.io/badge/platform-Windows-0f766e)
 ![Rust](https://img.shields.io/badge/Rust-egui-f97316)
 ![AI](https://img.shields.io/badge/AI-Whisper%20%7C%20MarianMT%20%7C%20XTTS--v2-7c3aed)
+![Author](https://img.shields.io/badge/Author-gurkanerol-111827)
 
 **Drop a YouTube link or a local video → get a synced dub.**  
 SideOver transcribes speech, translates it, and generates target-language audio that fits the original timecodes.
@@ -37,3 +38,6 @@ Written to `outputs/`:
 
 ## 📄 License
 No license file is declared in this repository yet.
+
+## 👤 Author
+gurkanerol
