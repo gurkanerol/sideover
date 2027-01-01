@@ -1,6 +1,6 @@
-# SideOver
+﻿# SideOver
 
-[![English](https://img.shields.io/badge/English-2563eb)](#english) [![Türkçe](https://img.shields.io/badge/T%C3%BCrk%C3%A7e-dc2626)](#turkce)
+<table><tr><td><strong><a href="#english">English</a></strong></td><td><a href="#turkce">Türkçe</a></td></tr></table>
 
 <a id="english"></a>
 <details open>
@@ -82,3 +82,4 @@ cargo build --release
 - `scripts/deepfilter_denoise.py` — kayıt temizleme yardımcısı
 
 </details>
+
