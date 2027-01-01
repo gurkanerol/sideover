@@ -1,39 +1,39 @@
-# sideover
+# SideOver
 
 [![English](https://img.shields.io/badge/English-2563eb)](README.md) [![Türkçe](https://img.shields.io/badge/T%C3%BCrk%C3%A7e-dc2626)](README.tr.md)
+![Platform](https://img.shields.io/badge/platform-Windows-0f766e)
+![Rust](https://img.shields.io/badge/Rust-egui-f97316)
+![AI](https://img.shields.io/badge/AI-Whisper%20%7C%20MarianMT%20%7C%20XTTS--v2-7c3aed)
 
-A Rust/egui desktop app that produces fully **synchronized dubbing**
-from a YouTube link or a local file, from source language to target language.
+**Drop a YouTube link or a local video → get a synced dub.**  
+SideOver transcribes speech, translates it, and generates target-language audio that fits the original timecodes.
 
-Flow: download → Whisper SRT in the source language → MarianMT translation →
-XTTS-v2 dubbing fitted exactly to the timecodes (total duration matches the
-source).
+## ⚡ What it does
+- 🎬 **Input:** YouTube link or local file
+- 📝 **Subtitles:** source-language SRT via Whisper
+- 🌍 **Translation:** target-language SRT via MarianMT
+- 🗣️ **Dubbing:** time-aligned WAV via XTTS-v2 (reference voice)
+- ⏱️ **Sync:** total duration matches the source; cues are fitted to their slots
 
-## Features
-
-- YouTube / local file input, re-dubbing from a ready SRT
-- Voice cloning from a reference recording (XTTS-v2)
-- Sentence-unit merging + pause-first fitting to each time slot
-- Missing models (~3.5 GB), ffmpeg and deno are downloaded automatically
-  on first run
-
-## Build
-
+## 🚀 Quick start
 ```bash
 cargo build --release
 ```
+Open the app, pick a source, choose the target language, hit **Start Dubbing**.
 
-## Runtime requirements (not included in the repo/release zip)
+> On first run, missing models (~3.5 GB), `ffmpeg`, and `deno` are downloaded/installed automatically (internet required).  
+> The Python TTS environment (`.venv`) must be prepared separately.
 
-- XTTS-v2 files in `models/` (`xtts_model.pth`, `xtts_config.json`,
-  `xtts_vocab.json`, `xtts_speakers.pth`) and the Whisper model
-  (`ggml-large-v3-turbo.bin`) — downloaded automatically on first run
-- A project-local `.venv` Python environment (TTS, torch, transformers,
-  soundfile, ...)
-- ffmpeg and deno: downloaded automatically on first run if missing
+## 🧩 Requirements
+- Windows
+- Rust (to build)
+- Python 3.10+ + `.venv` (TTS/dubbing scripts)
 
-## Scripts
+## 📦 Outputs
+Written to `outputs/`:
+- `*_source.srt` — source subtitles
+- `*_target.srt` — translated subtitles
+- `*_target.wav` — synced dub audio
 
-- `scripts/xtts_dub.py` — XTTS synced dubbing
-- `scripts/translate_srt.py` — MarianMT SRT translation
-- `scripts/deepfilter_denoise.py` — recording cleanup helper
+## 📄 License
+No license file is declared in this repository yet.

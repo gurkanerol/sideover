@@ -1,36 +1,39 @@
-# sideover
+# SideOver
 
 [![English](https://img.shields.io/badge/English-2563eb)](README.md) [![Türkçe](https://img.shields.io/badge/T%C3%BCrk%C3%A7e-dc2626)](README.tr.md)
+![Platform](https://img.shields.io/badge/platform-Windows-0f766e)
+![Rust](https://img.shields.io/badge/Rust-egui-f97316)
+![AI](https://img.shields.io/badge/AI-Whisper%20%7C%20MarianMT%20%7C%20XTTS--v2-7c3aed)
 
-YouTube bağlantısından veya yerel dosyadan kaynak → hedef dil
-**senkron dublaj** üreten Rust/egui masaüstü uygulaması.
+**YouTube linkini ya da yerel videoyu ver → senkron dublajı al.**  
+SideOver konuşmayı metne döker, çevirir ve hedef dile tam zaman koduna oturan ses üretir.
 
-Akış: indir → kaynak dilde Whisper SRT → MarianMT ile çeviri → XTTS-v2 ile
-zaman koduna tam oturan dublaj (toplam süre kaynakla eşitlenir).
+## ⚡ Ne yapar?
+- 🎬 **Kaynak:** YouTube linki ya da yerel dosya
+- 📝 **Altyazı:** Whisper ile kaynak dilde SRT
+- 🌍 **Çeviri:** MarianMT ile hedef dile SRT
+- 🗣️ **Dublaj:** XTTS-v2 ile referans sese yakın, zaman koduna oturan WAV
+- ⏱️ **Senkron:** Toplam süre kaynakla birebir; cue’lar slotuna sığdırılır
 
-## Özellikler
-
-- YouTube / yerel dosya girişi, hazır SRT ile tekrar seslendirme
-- Referans ses ile ses klonlama (XTTS-v2)
-- Cümle birimi birleştirme + duraklama öncelikli süreye oturtma
-- Eksik modeller (~3,5 GB), ffmpeg ve deno ilk açılışta otomatik indirilir
-
-## Derleme
-
+## 🚀 Hızlı başlangıç
 ```bash
 cargo build --release
 ```
+Uygulamayı aç, kaynağı seç, hedef dili seç, **Dublajı Başlat**.
 
-## Çalışma zamanı gereksinimleri (repo/release zip'ine dahil değildir)
+> İlk çalıştırmada eksik modeller (~3.5 GB), `ffmpeg` ve `deno` otomatik indirilir/kurulur (internet gerekir).  
+> Python TTS ortamı (`.venv`) ayrıca hazırlanmalıdır.
 
-- `models/` altında XTTS-v2 dosyaları (`xtts_model.pth`, `xtts_config.json`,
-  `xtts_vocab.json`, `xtts_speakers.pth`) ve Whisper modeli
-  (`ggml-large-v3-turbo.bin`) — ilk açılışta otomatik indirilir
-- Proje içi `.venv` Python ortamı (TTS, torch, transformers, soundfile, ...)
-- ffmpeg ve deno: yoksa uygulama ilk çalıştırıldığında otomatik indirir
+## 🧩 Gereksinimler
+- Windows
+- Rust (derleme için)
+- Python 3.10+ + `.venv` (TTS/dublaj betikleri için)
 
-## Betikler
+## 📦 Çıktılar
+`outputs/` içine yazılır:
+- `*_kaynak.srt` — kaynak altyazı
+- `*_hedef.srt` — çevrilmiş altyazı
+- `*_hedef.wav` — senkron dublaj sesi
 
-- `scripts/xtts_dub.py` — XTTS senkron dublaj
-- `scripts/translate_srt.py` — MarianMT SRT çevirisi
-- `scripts/deepfilter_denoise.py` — kayıt temizleme yardımcısı
+## 📄 Lisans
+Bu repoda lisans dosyası henüz belirtilmedi.
