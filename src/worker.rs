@@ -171,6 +171,96 @@ pub fn ensure_runtime_deps_quiet() -> Result<(), String> {
     Ok(())
 }
 
+/// Model dosyaları: (yerel dosya adı, indirme URL'si). Ayarlar
+/// ekranındaki model listesiyle aynı kaynaklar (Hugging Face).
+const MODEL_FILES: [(&str, &str); 7] = [
+    (
+        "ggml-large-v3-turbo.bin",
+        "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin",
+    ),
+    (
+        "xtts_model.pth",
+        "https://huggingface.co/coqui/XTTS-v2/resolve/main/model.pth",
+    ),
+    (
+        "xtts_config.json",
+        "https://huggingface.co/coqui/XTTS-v2/resolve/main/config.json",
+    ),
+    (
+        "xtts_vocab.json",
+        "https://huggingface.co/coqui/XTTS-v2/resolve/main/vocab.json",
+    ),
+    (
+        "xtts_speakers.pth",
+        "https://huggingface.co/coqui/XTTS-v2/resolve/main/speakers_xtts.pth",
+    ),
+    (
+        "xtts_dvae.pth",
+        "https://huggingface.co/coqui/XTTS-v2/resolve/main/dvae.pth",
+    ),
+    (
+        "xtts_mel_stats.pth",
+        "https://huggingface.co/coqui/XTTS-v2/resolve/main/mel_stats.pth",
+    ),
+];
+
+/// Modellerden biri eksik mi? (İndiren kullanıcıda ilk açılışta evet.)
+pub fn needs_models(models: &Path) -> bool {
+    MODEL_FILES.iter().any(|(f, _)| !models.join(f).exists())
+}
+
+/// Eksik model dosyalarını bir kez indirir. Kuruluyorsa hiçbir şey
+/// yapmaz; aynı anda tek indirme çalışır (kilit). Hata halinde dosya
+/// adı döner.
+pub fn ensure_models_quiet(models: &Path) -> Result<(), String> {
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _guard = LOCK.lock().unwrap_or_else(|p| p.into_inner());
+    std::fs::create_dir_all(models)
+        .map_err(|e| format!("models klasörü oluşturulamadı: {e}"))?;
+    for (name, url) in MODEL_FILES {
+        let dest = models.join(name);
+        if !dest.exists() {
+            download_file_quiet(name, url, &dest)?;
+        }
+    }
+    Ok(())
+}
+
+/// Tek dosyayı sessizce indirip yerine taşır. Konsol penceresi açılmaz.
+fn download_file_quiet(label: &str, url: &str, dest: &Path) -> Result<(), String> {
+    let tag = stamp();
+    let tmp = std::env::temp_dir().join(format!("sideover_model_{tag}.bin"));
+    if let Some(parent) = dest.parent() {
+        std::fs::create_dir_all(parent)
+            .map_err(|e| format!("models klasörü oluşturulamadı: {e}"))?;
+    }
+    let script = format!(
+        "$ErrorActionPreference='Stop'; \
+         [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; \
+         Invoke-WebRequest -Uri '{url}' -OutFile '{tmp}'; \
+         Move-Item -Force -LiteralPath '{tmp}' -Destination '{dest}'",
+        tmp = tmp.display(),
+        dest = dest.display(),
+    );
+    let output = hidden(&mut Command::new("powershell"))
+        .args([
+            "-NoProfile",
+            "-NonInteractive",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command",
+            &script,
+        ])
+        .output()
+        .map_err(|e| format!("powershell başlatılamadı: {e}"))?;
+    if !dest.exists() {
+        let err = String::from_utf8_lossy(&output.stderr).trim().to_owned();
+        let _ = std::fs::remove_file(&tmp);
+        return Err(format!("{label} otomatik indirilemedi: {err}"));
+    }
+    Ok(())
+}
+
 /// Zip paketini sessizce indirir, içindeki tek dosyayı hedefe taşır,
 /// indirilen artıkları siler. Konsol penceresi açılmaz.
 fn install_zip_tool(label: &str, url: &str, inner: &[&str], dest: &Path) -> Result<(), String> {
@@ -804,6 +894,22 @@ pub fn spawn_worker() -> (
                         let _ = evt_tx.send(WorkerEvent::Error(e));
                         continue;
                     }
+                    // Eksik modeller (ilk kurulumda ~3.5 GB) otomatik indirilir;
+                    // kuruluysa bu adım atlanır.
+                    if needs_models(&models) {
+                        let _ = evt_tx.send(WorkerEvent::LogLine {
+                            job_name: job_name.to_owned(),
+                            line: loc(
+                                ui,
+                                "Modeller eksik: otomatik indiriliyor (yalnızca ilk sefer)…",
+                                "Models missing: downloading automatically (first time only)…",
+                            ),
+                        });
+                    }
+                    if let Err(e) = ensure_models_quiet(&models) {
+                        let _ = evt_tx.send(WorkerEvent::Error(e));
+                        continue;
+                    }
 
                     // Kök ad (İngilizce SRT dosya adı için).
                     let base_stem = if is_youtube {
@@ -1407,6 +1513,22 @@ pub fn spawn_worker() -> (
                         });
                     }
                     if let Err(e) = ensure_runtime_deps_quiet() {
+                        let _ = evt_tx.send(WorkerEvent::Error(e));
+                        continue;
+                    }
+                    // Eksik modeller (ilk kurulumda ~3.5 GB) otomatik indirilir;
+                    // kuruluysa bu adım atlanır.
+                    if needs_models(&models) {
+                        let _ = evt_tx.send(WorkerEvent::LogLine {
+                            job_name: job_name.to_owned(),
+                            line: loc(
+                                ui,
+                                "Modeller eksik: otomatik indiriliyor (yalnızca ilk sefer)…",
+                                "Models missing: downloading automatically (first time only)…",
+                            ),
+                        });
+                    }
+                    if let Err(e) = ensure_models_quiet(&models) {
                         let _ = evt_tx.send(WorkerEvent::Error(e));
                         continue;
                     }

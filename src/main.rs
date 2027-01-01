@@ -3812,10 +3812,13 @@ fn main() -> eframe::Result<()> {
             egui_extras::install_image_loaders(&cc.egui_ctx);
             setup_custom_fonts(&cc.egui_ctx);
             apply_sideover_theme(&cc.egui_ctx);
-            // Eksik harici araçlar (ffmpeg/deno) varsa açılışta sessizce kur.
-            if worker::needs_runtime_deps() {
-                std::thread::spawn(|| {
+            // Eksik harici araçlar (ffmpeg/deno) ve modeller varsa
+            // açılışta sessizce kur/indir (yalnızca ilk sefer).
+            let models_dir = worker::app_root().join("models");
+            if worker::needs_runtime_deps() || worker::needs_models(&models_dir) {
+                std::thread::spawn(move || {
                     let _ = worker::ensure_runtime_deps_quiet();
+                    let _ = worker::ensure_models_quiet(&models_dir);
                 });
             }
             Ok(Box::new(SideOverApp::default()))
